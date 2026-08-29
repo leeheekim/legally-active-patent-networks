@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""공통 유틸 — 모든 단계(s1~s6)가 import 합니다.
+"""Shared helpers imported by every stage from s1 to s6.
 
-제공하는 것:
-    load_config()  설정 읽기
-    run_dir()      결과 폴더 경로 (runs/{mode}[_{tag}]/)
-    log()          화면 + log.txt 동시 출력
-    record()       manifest.json 에 단계별 입출력 건수 기록
-    file_info()    입력 파일 크기/해시
+Provides:
+    load_config()  read the configuration
+    run_dir()      path of the run directory, runs/{mode}[_{tag}]/
+    log()          write to the screen and to log.txt
+    record()       note each stage's input and output counts in manifest.json
+    file_info()    size and hash of an input file
 """
 from __future__ import annotations
 
@@ -22,12 +22,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 # --------------------------------------------------------------------------- #
-# 설정
+# configuration
 # --------------------------------------------------------------------------- #
 def load_config(path: str | Path | None = None, **overrides) -> dict:
-    """config.yaml 을 읽고, 키워드 인자로 일부 값을 덮어씁니다.
+    """Read config.yaml, with keyword arguments overriding individual values.
 
-    예: load_config(mode="filing", tag="theta15")
+    For example load_config(mode="filing", tag="theta15").
     """
     path = Path(path) if path else ROOT / "config.yaml"
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -59,16 +59,16 @@ def load_env(path: str | Path | None = None) -> None:
 
 
 def resolve(p: str | Path) -> Path:
-    """상대경로를 pipeline/ 기준 절대경로로."""
+    """Resolve a relative path against the pipeline directory."""
     p = Path(p)
     return p if p.is_absolute() else ROOT / p
 
 
 # --------------------------------------------------------------------------- #
-# 결과 폴더
+# run directories
 # --------------------------------------------------------------------------- #
 def run_dir(cfg: dict, create: bool = True) -> Path:
-    """runs/{mode}[_{tag}]/  — 조건이 폴더 이름에 드러나게."""
+    """runs/{mode}[_{tag}]/, so the settings show in the directory name."""
     tag = (cfg["run"].get("tag") or "").strip()
     name = cfg["run"]["mode"] + (f"_{tag}" if tag else "")
     d = ROOT / "runs" / name
@@ -100,7 +100,7 @@ def stage_dir(cfg: dict, name: str, create: bool = True) -> Path:
 
 
 # --------------------------------------------------------------------------- #
-# 로그 / manifest
+# logging and manifest
 # --------------------------------------------------------------------------- #
 def log(cfg: dict, msg: str = "") -> None:
     line = f"[{datetime.now():%m-%d %H:%M:%S}] {msg}" if msg else ""
@@ -132,9 +132,10 @@ def retention_ratio(filing_years, analysis_year: int, cfg: dict) -> float:
 
 
 def record(cfg: dict, stage: str, info: dict) -> None:
-    """단계별 입출력 건수를 manifest.json 에 누적 기록.
+    """Accumulate each stage's input and output counts in manifest.json.
 
-    '몇 건 넣어서 몇 건 나왔는지'가 남아야 나중에 숫자를 추적할 수 있습니다.
+    Recording how many records went in and how many came out is what makes a
+    number traceable afterwards.
     """
     path = run_dir(cfg) / "manifest.json"
     m = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
@@ -149,7 +150,7 @@ def record(cfg: dict, stage: str, info: dict) -> None:
 
 
 def file_info(path: str | Path) -> dict:
-    """입력 파일이 바뀌었는지 알 수 있도록 크기 + md5 를 남깁니다."""
+    """Size and md5 of an input file, so a change to it is visible."""
     path = Path(path)
     h = hashlib.md5()
     with open(path, "rb") as f:
@@ -159,7 +160,8 @@ def file_info(path: str | Path) -> dict:
 
 
 def env_info(packages=("pandas", "numpy")) -> dict:
-    """라이브러리 버전 — UMAP 등은 버전에 따라 결과가 달라지므로 기록해 둡니다."""
+    """Library versions. UMAP and others give different results across versions,
+    so the versions in use are recorded."""
     versions = {}
     for name in packages:
         try:
