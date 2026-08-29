@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Run outputs (regenerate with the pipeline)
+runs/
+
+# Working scripts kept for our own record - checks, discarded hypotheses and
+# alternative measurements that did not enter the manuscript. Not published.
+exploratory/
+
+# Licensed source data - see data/README.md
+data/*.csv
+data/*.xlsx
+data/*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/

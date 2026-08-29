@@ -1,0 +1,98 @@
+# =============================================================================
+# 기술진화 분석 파이프라인 설정
+#   Multilayer Structural Dynamics of Technologies and Actors
+#
+# 모든 단계가 이 파일 하나만 읽습니다.
+# 각 항목 옆 [sN]은 그 값을 사용하는 단계입니다.
+# =============================================================================
+
+run:
+  mode: alive          # [s1] alive = 연도별 권리 보유분만 / filing = 출원 전체
+  tag: ""              # [공통] 결과 폴더 접미사. 예: "theta15" -> runs/alive_theta15/
+
+data:
+  source: ../DB_alive_year_code_3d.csv     # [s1] s0 산출물 (동결 입력, 320MB라 복사하지 않고 참조)
+  year_start: 2013                         # [s1]
+  year_end: 2022                           # [s1]
+
+# -----------------------------------------------------------------------------
+# s2_cluster : 연도별 클러스터링
+# -----------------------------------------------------------------------------
+cluster:
+  cpc_level: class     # class(앞 3자) | subclass(앞 4자) | maingroup | subgroup
+  umap:
+    n_neighbors: 15
+    n_components: 5
+    min_dist: 0.0
+    metric: cosine
+    random_state: 42
+  hdbscan:
+    metric: euclidean
+    cluster_selection_method: eom
+    alpha: 1.0
+    # min_samples 는 지정하지 않음 -> HDBSCAN 기본값이 min_cluster_size 와 같아짐
+    # (논문 Appendix Table A1 의 "min_sample = Min_cluster_size" 와 동일)
+    min_cluster_size:  # 연도별 지정, 없으면 default
+      default: 25
+      2013: 10
+      2014: 10
+
+  # 토픽 키워드 추출 (클러스터링이 아니라 '이름 붙이기용 키워드' 단계)
+  embedding_model: AAUBS/PatentSBERTa_V2   # MMR 키워드 다양화에 사용
+  top_n_words: 10
+  vectorizer:
+    stop_words: english
+    ngram_range: [1, 2]
+    min_df: 2
+  representation:
+    mmr_diversity: 0.1
+
+  grid:                # DBCV 파라미터 탐색 (Fig 5·6·A1). 몇 시간 걸립니다
+    enabled: false
+    min_cluster_size: [5, 51, 5]   # range(start, stop, step) -> 5,10,...,50
+    doc_types: [class, subclass, maingroup, subgroup, abstract, claim]
+    filter:            # 평균 DBCV 계산에서 제외할 조건 (논문 4.2)
+      min_topics: 5
+      max_topics: 50   # 원본 코드에는 없던 기준. 논문 서술과 맞추려면 유지
+      max_largest_pct: 50
+
+# -----------------------------------------------------------------------------
+# s3_label : LLM 토픽 라벨링
+# -----------------------------------------------------------------------------
+label:
+  model: gpt-5      # KakaoTalk 스크립트(논문 코드) 기준
+  temperature: null   # gpt-5는 temperature 지정 불가(기본 1). null이면 전송하지 않음
+  words: [4, 6]                  # 라벨 길이 제약
+  domain: 3D printing technology # 프롬프트에 들어가는 도메인
+  cache_dir: data/labels_paper   # 기존 논문 라벨. 있으면 재생성하지 않음
+  # API 키는 환경변수 OPENAI_API_KEY 에서 읽습니다. config/코드에 넣지 마세요.
+
+# -----------------------------------------------------------------------------
+# s4_link : 연도 간 연결 + 진화 패턴
+# -----------------------------------------------------------------------------
+link:
+  theta:               # 두 클러스터를 연결하는 최소 공유 특허 수
+    default: 10
+    "2013-2014": 5     # 초기 구간 완화 (논문 4.3)
+    "2014-2015": 5
+
+# -----------------------------------------------------------------------------
+# s5_network : Coupled PageRank
+# -----------------------------------------------------------------------------
+network:
+  damping: 0.85        # c
+  feedback: 0.5        # theta_beta_alpha (모든 층간 동일)
+  max_iter: 100
+  tol: 1.0e-6
+
+# -----------------------------------------------------------------------------
+# s6_portfolio : Recency / Retention (alive 모드 전용)
+# -----------------------------------------------------------------------------
+portfolio:
+  # Retention weight w(y) = 1 / (y - weight_base_year), y = filing year.
+  # Longer-held patents weigh more, matching the premise that sustained
+  # maintenance signals stronger commitment. Applied to every analysis.
+  weight_base_year: 2012
+  min_patents: 3          # skip firm-topic cells with fewer patents
+  min_firm_patents: 50    # firms below this are not reported
+  firms: ["HEWLETT PACKARD CO", "GENERAL ELECTRIC CO", "BOEING CO"]  # [] = all
