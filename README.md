@@ -25,7 +25,7 @@ the code.
 
 ## Data
 
-The patent corpus comes from WIPS and is licensed, so it is not distributed
+The patent corpus comes from Wisdomain and is licensed, so it is not distributed
 here. `data/README.md` describes what the input file must contain and how to
 reconstruct it from the query in the manuscript.
 
@@ -110,5 +110,5 @@ config.yaml   all parameters
 
 ## Licence
 
-MIT, see `LICENSE`. The patent records the code analyses are licensed from WIPS
+MIT, see `LICENSE`. The patent records the code analyses are licensed from Wisdomain
 and are not covered by it.

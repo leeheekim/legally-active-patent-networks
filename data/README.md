@@ -1,6 +1,6 @@
 # Input data
 
-The patent corpus is licensed from WIPS and cannot be redistributed, so no
+The patent corpus is licensed from Wisdomain and cannot be redistributed, so no
 patent records are included here. This note describes what the pipeline expects
 so the input can be rebuilt from an equivalent source.
 
