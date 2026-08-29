@@ -31,10 +31,11 @@ reconstruct it from the query in the manuscript.
 
 ## Stages
 
-Every stage reads `config.yaml` and nothing else. `--mode` selects the
-population, `alive` for legally active patents and `filing` for all
-applications. `--tag` writes to a suffixed run directory, which is how the
-sensitivity runs are kept apart.
+The scripts are numbered as stages, `s0` through `s6`, each taking the
+previous stage's output as its input. Every stage reads `config.yaml` and
+nothing else. `--mode` selects the population, `alive` for legally active
+patents and `filing` for all applications. `--tag` writes to a suffixed run
+directory, which is how the sensitivity runs are kept apart.
 
 | Stage | Script | Produces |
 |---|---|---|
@@ -61,10 +62,10 @@ Repeat with `--mode filing` for the application-based construction.
 ## Results reported in the paper
 
 ```
-python src/x_revision.py
+python src/compare_constructions.py
 ```
 
-writes `runs/revision/RESULTS.txt`, which contains every number in the section
+writes `runs/comparison/RESULTS.txt`, which contains every number in the section
 comparing the two constructions: the centrality correlations, the dispersion of
 expiration rates with its indirect standardisation and permutation test, the
 cluster correspondence counts, and the centrality shifts.

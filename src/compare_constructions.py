@@ -12,7 +12,7 @@ Four results, in the order they are argued:
 Inputs are the outputs of s1-s5 for the `paper` and `filing` runs. Nothing here
 recomputes the pipeline; if a stage is re-run, re-run this afterwards.
 
-    python src/x_revision.py
+    python src/compare_constructions.py
 """
 from __future__ import annotations
 
@@ -348,9 +348,9 @@ def merges(say) -> None:
             f"{str(r.name)[:44]}")
     say("    These are the categories the field's own process taxonomy separates.")
 
-    d.to_csv(common.resolve("runs/revision/merges_filing.csv"),
+    d.to_csv(common.resolve("runs/comparison/merges_filing.csv"),
              index=False, encoding="utf-8-sig")
-    d2.to_csv(common.resolve("runs/revision/merges_rights.csv"),
+    d2.to_csv(common.resolve("runs/comparison/merges_rights.csv"),
               index=False, encoding="utf-8-sig")
 
 
@@ -391,12 +391,12 @@ def movers(say) -> None:
             say(f"    {r.p_f:7.1f}%{r.p_r:7.1f}%{r.delta:+7.1f}p{int(r.n):>6}  "
                 f"{str(r.name_rights)[:46]}")
 
-    mg.to_csv(common.resolve("runs/revision/movers.csv"),
+    mg.to_csv(common.resolve("runs/comparison/movers.csv"),
               index=False, encoding="utf-8-sig")
 
 
 def main() -> None:
-    out = common.resolve("runs/revision")
+    out = common.resolve("runs/comparison")
     out.mkdir(parents=True, exist_ok=True)
     lines: list[str] = []
 
