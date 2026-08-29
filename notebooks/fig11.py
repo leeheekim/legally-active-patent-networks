@@ -211,7 +211,14 @@ def plot(firm_plot: dict[str, pd.DataFrame], path: Path,
                     continue
                 x1, y1v = float(p1["new_entry_ratio"].iloc[0]), float(p1["weighted_retention"].iloc[0])
                 x2, y2v = float(p2["new_entry_ratio"].iloc[0]), float(p2["weighted_retention"].iloc[0])
-                plt.plot([x1, x2], [y1v, y2v], color=lc, linewidth=2.6, alpha=0.85, zorder=1)
+                # An arrow rather than a plain segment, so the direction of
+                # movement from one year to the next is readable.
+                plt.annotate("", xy=(x2, y2v), xytext=(x1, y1v),
+                             arrowprops=dict(arrowstyle="-|>", color=lc,
+                                             lw=2.6, alpha=0.85,
+                                             shrinkA=6, shrinkB=6,
+                                             mutation_scale=18),
+                             zorder=2)
 
         n = pdf["firm_topic_patents"].values.astype(float)
         sizes = MIN_S + ((n / n_max) ** GAMMA) * (MAX_S - MIN_S)
