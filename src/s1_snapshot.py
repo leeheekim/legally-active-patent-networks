@@ -26,7 +26,7 @@ COLUMNS = [
     "출원인대표명",     # firm layer in s5
     "출원인국가",       # country layer in s5
     "최종 상태",
-    "Alive_year",     # 0 = still in force; otherwise year rights lapsed
+    "Alive_year",     # 0 = still in force; otherwise the year the rights ended
     "final_code",
 ]
 

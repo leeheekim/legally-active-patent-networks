@@ -4,9 +4,10 @@
 Four results, in the order they are argued:
 
   1  invariance      what the change of snapshot definition does not disturb
-  2  attrition       whether lapsing is spread evenly over the technology space
+  2  expiration      whether the loss of rights is spread evenly over the
+                     technology space
   3  merges          areas that lose their identity under the other definition,
-                     in both directions, and their relation to attrition
+                     in both directions, and how they relate to expiration
   4  movers          centrality shifts among areas present under both
 
 Inputs are the outputs of s1-s5 for the `paper` and `filing` runs. Nothing here
@@ -66,7 +67,7 @@ def labels(mode: str, year: int = FINAL) -> dict[int, str]:
 
 
 def master() -> pd.DataFrame:
-    """Patent table with the lapse flag. Alive_year 0 means still in force."""
+    """Patent table with the expiration flag. Alive_year 0 means still in force."""
     m = pd.read_csv(common.resolve(f"runs/{FILING}/snapshots/master.csv"),
                     encoding="utf-8-sig", low_memory=False)
     m["dead"] = ((m["Alive_year"] != 0) & (m["Alive_year"] <= FINAL)).astype(int)
@@ -238,17 +239,17 @@ def permutation_test(year: int = FINAL, nperm: int = NPERM):
 
 
 # --------------------------------------------------------------------------
-# 2  attrition heterogeneity
+# 2  heterogeneity of expiration
 # --------------------------------------------------------------------------
 
-def attrition(say) -> None:
+def expiration(say) -> None:
     say("\n" + "=" * 78)
-    say("2  Is lapsing spread evenly over the technology space?")
+    say("2  Is expiration spread evenly over the technology space?")
     say("=" * 78)
-    say("Unit: filing-based clusters. A patent counts as lapsed if its right had")
-    say("ended by the snapshot year; term expiry cannot occur in a 2013-2022")
-    say("filing window. Older cohorts have had longer to lapse, so expected")
-    say("counts are standardised on each cluster's filing-year composition.")
+    say("Unit: filing-based clusters. A patent counts as expired if its right")
+    say("had ended by the snapshot year; the statutory term cannot run out in a")
+    say("2013-2022 filing window. Older cohorts have had longer to expire, so")
+    say("expected counts are standardised on each cluster's filing-year mix.")
     say("")
     say(f"  {'year':>6}{'k':>6}{'N':>9}{'pooled p':>10}{'raw':>7}{'adj':>7}"
         f"{'adj p':>11}{'explained':>11}")
@@ -310,7 +311,7 @@ def merges(say) -> None:
     d = fates(FILING, RIGHTS)
     d["att"] = d["topic"].map(att_f)
     say("\n  [filing-based areas, seen under the rights-based definition]")
-    say(f"    {'fate':<12}{'k':>5}{'patents':>9}{'attrition':>11}")
+    say(f"    {'fate':<12}{'k':>5}{'patents':>9}{'expired':>11}")
     for f in ("same", "absorbed", "fragmented", "noise-only"):
         s = d[d["fate"] == f]
         if len(s):
@@ -321,7 +322,7 @@ def merges(say) -> None:
     say(f"\n    absorbed vs same: medians {a.median():.1f}% vs {b.median():.1f}%, "
         f"Mann-Whitney p = {stats.mannwhitneyu(a, b).pvalue:.4f}")
     say("    Areas whose separateness rests on patents that were not maintained.")
-    say("\n    largest absorbed areas with high attrition:")
+    say("\n    largest absorbed areas with a high expiration rate:")
     top = d[(d["fate"] == "absorbed") & (d["n"] >= 40)].nlargest(5, "att")
     for r in top.itertuples():
         say(f"      {r.att:5.1f}%  n={int(r.n):<4} {str(r.name)[:42]:<42} "
@@ -405,7 +406,7 @@ def main() -> None:
         lines.append(s)
 
     invariance(say)
-    attrition(say)
+    expiration(say)
     merges(say)
     movers(say)
 
