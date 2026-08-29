@@ -79,19 +79,14 @@ python notebooks/fig12.py --run paper --max-branches 4
 
 ## Clustering and reproducibility
 
-Clustering results depend on the versions of BERTopic, UMAP and HDBSCAN, and on
-the platform's floating-point behaviour, so re-running `s2` does not reproduce
-the published clusters exactly. The cluster assignments used in the paper are
-therefore imported directly:
+Clustering results depend on the versions of BERTopic, UMAP and HDBSCAN and on
+the platform's floating-point behaviour, so re-running `s2` produces clusters
+that are close to but not identical with the published ones. The later stages
+are deterministic given a set of assignments, so a rerun reproduces the
+structure of the reported analysis rather than its exact cluster numbering.
 
-```
-python src/import_paper_topics.py --source <archive directory>
-```
-
-This writes `runs/paper/topics/`, from which `s4` onward reproduce the reported
-figures. Patents are matched back to the archived files by abstract text, and a
-small number whose abstracts cannot be matched uniquely are left out of the
-assignment; the cluster count and composition are unaffected.
+The versions the reported results were produced with are pinned in
+`requirements.txt`.
 
 Stage `s0` retrieves legal events from Google Patents, so its output depends on
 what the service returns at the time of retrieval. Patents that return nothing
