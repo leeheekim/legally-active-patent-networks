@@ -72,9 +72,8 @@ cluster correspondence counts, and the centrality shifts.
 Figures:
 
 ```
-python notebooks/figures.py --run paper      # firm and country rank trajectories
-python notebooks/fig11.py   --run paper      # two firms on a shared origin
-python notebooks/fig12.py   --run paper --max-branches 4
+python notebooks/fig11.py --run paper      # two firms on a shared origin
+python notebooks/fig12.py --run paper --max-branches 4
 ```
 
 ## Clustering and reproducibility
