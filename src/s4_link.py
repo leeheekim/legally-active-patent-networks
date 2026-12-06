@@ -56,8 +56,18 @@ def transitions(wide: pd.DataFrame, y_from: int, y_to: int, theta: int) -> pd.Da
     return g.rename(columns={a: "from_topic", b: "to_topic"}).reset_index(drop=True)
 
 
-def classify(targets: list, topic_index: int, nx_: int, ny_: int) -> str:
-    """Pattern for one source topic, given the topics it links to."""
+def shares(wide: pd.DataFrame, year: int) -> dict[int, float]:
+    """Each topic's share of all patents in that year's snapshot (outliers included)."""
+    col = wide[f"Topic_{year}"].dropna()
+    return {int(t): c / len(col) for t, c in col.value_counts().items()}
+
+
+def classify(targets: list, share_from: float, share_to: dict[int, float]) -> str:
+    """Pattern for one source topic, given the topics it links to.
+
+    share_from is the source topic's share of its snapshot; share_to maps each
+    next-year topic to its share of the next snapshot.
+    """
     n = len(targets)
     if n == 0:
         return NONE
@@ -71,8 +81,9 @@ def classify(targets: list, topic_index: int, nx_: int, ny_: int) -> str:
     target = targets[0]
     if target == NONE or target == OUTLIER:
         return "Contraction"
-    # Single successor: a rising relative position means the topic grew.
-    return "Expansion" if (target / ny_) > (topic_index / nx_) else "Persistence"
+    # Single successor: a larger share of the snapshot means the topic grew
+    # faster than the field as a whole.
+    return "Expansion" if share_to[int(target)] > share_from else "Persistence"
 
 
 def lineages(edges: list[tuple[str, str]]) -> pd.DataFrame:
@@ -109,13 +120,14 @@ def run(cfg: dict) -> pd.DataFrame:
         tr.to_csv(out / f"transitions_{y_from}_{y_to}.csv",
                   index=False, encoding="utf-8-sig")
 
-        nx_, ny_ = n_topics(wide, y_from), n_topics(wide, y_to)
+        nx_ = n_topics(wide, y_from)
+        sh_from, sh_to = shares(wide, y_from), shares(wide, y_to)
         rows = []
         for i in range(nx_):
             targets = tr.loc[tr["from_topic"] == i, "to_topic"].tolist()
             targets = [t if t == NONE else int(t) for t in targets]
             rows.append({"year": y_from, "topic": i, "n_links": len(targets),
-                         "pattern": classify(targets, i, nx_, ny_)})
+                         "pattern": classify(targets, sh_from[i], sh_to)})
             for t in targets:
                 if t != NONE and t != OUTLIER:
                     edges.append((f"{y_from}_{i}", f"{y_to}_{t}"))
